@@ -1,0 +1,56 @@
+flowchart LR
+  subgraph Domains
+    PC[Patient Care]
+    AI[Diagnostics & AI]
+    FT[Fintech]
+    DP[Data Platform]
+    SI[Staff & Inventory]
+  end
+
+  EV_PatientRegistered((Patient Registered))
+  EV_EncounterStarted((Encounter Started))
+  EV_EncounterCompleted((Encounter Completed))
+  EV_DiagnosticStudyRequested((Diagnostic Study Requested))
+  EV_DiagnosticStudyCompleted((Diagnostic Study Completed))
+  EV_AIReportGenerated((AI Report Generated))
+
+  EV_AccountOpened((Account Opened))
+  EV_LoanContractCreated((Loan Contract Created))
+  EV_PaymentProcessed((Payment Processed))
+  EV_LoanDelinquent((Loan Delinquent))
+
+  EV_StaffHired((Staff Hired))
+  EV_AssetRegistered((Asset Registered))
+
+  EV_EventIngested((Event Ingested To Analytics))
+
+  PC --> EV_PatientRegistered
+  PC --> EV_EncounterStarted
+  PC --> EV_EncounterCompleted
+  PC --> EV_DiagnosticStudyRequested
+
+  EV_DiagnosticStudyRequested --> AI
+  AI --> EV_DiagnosticStudyCompleted
+  AI --> EV_AIReportGenerated
+  EV_AIReportGenerated --> PC
+
+  FT --> EV_AccountOpened
+  FT --> EV_LoanContractCreated
+  FT --> EV_PaymentProcessed
+  FT --> EV_LoanDelinquent
+
+  SI --> EV_StaffHired
+  SI --> EV_AssetRegistered
+
+  EV_PatientRegistered --> DP
+  EV_EncounterCompleted --> DP
+  EV_DiagnosticStudyCompleted --> DP
+  EV_AIReportGenerated --> DP
+  EV_AccountOpened --> DP
+  EV_PaymentProcessed --> DP
+  EV_LoanContractCreated --> DP
+  EV_StaffHired --> DP
+  EV_AssetRegistered --> DP
+
+  DP --> EV_EventIngested
+

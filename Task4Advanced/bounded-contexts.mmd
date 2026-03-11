@@ -1,0 +1,43 @@
+flowchart LR
+  subgraph PatientCare[Patient Care]
+    PC_Patient[(Patient)]
+    PC_Encounter[(Encounter)]
+    PC_MedRecord[(MedicalRecord)]
+  end
+
+  subgraph DiagnosticsAI[Diagnostics & AI]
+    AI_Study[(DiagnosticStudy)]
+    AI_AiReport[(AIReport)]
+  end
+
+  subgraph Fintech[Fintech]
+    FT_Customer[(CustomerProfile)]
+    FT_Account[(Account)]
+    FT_Loan[(LoanContract)]
+    FT_Payment[(Payment)]
+  end
+
+  subgraph DataPlatform[Data Platform]
+    DP_EventLog[(EventLog)]
+    DP_Analytics[(AnalyticsViews)]
+  end
+
+  subgraph StaffInventory[Staff & Inventory]
+    SI_Staff[(StaffMember)]
+    SI_Asset[(Asset)]
+  end
+
+  PC_Patient --> AI_Study
+  PC_Encounter --> AI_Study
+  AI_AiReport --> PC_MedRecord
+
+  PC_Patient --> FT_Customer
+  FT_Customer --> FT_Account
+  FT_Account --> FT_Payment
+  FT_Account --> FT_Loan
+
+  PC_Patient --> DP_EventLog
+  FT_Account --> DP_EventLog
+  AI_Study --> DP_EventLog
+  SI_Staff --> DP_EventLog
+
