@@ -1,0 +1,82 @@
+# .woodpecker.yml
+
+when:
+  - event: push
+    branch: main
+  - event: manual
+
+steps:
+  # Шаг 1: валидация
+  validate:
+    image: /bin/sh
+    environment:
+      AWS_ACCESS_KEY_ID:
+        from_secret: minio_access_key
+      AWS_SECRET_ACCESS_KEY:
+        from_secret: minio_secret_key
+    commands:
+      - cd terraform
+      - terraform init
+        -backend-config="endpoints={s3=\"http://minio:9000\"}"
+        -backend-config="access_key=$AWS_ACCESS_KEY_ID"
+        -backend-config="secret_key=$AWS_SECRET_ACCESS_KEY"
+      - terraform validate
+    when:
+      - event: push
+
+  # Шаг 2: plan
+  plan:
+    image: /bin/sh
+    environment:
+      AWS_ACCESS_KEY_ID:
+        from_secret: minio_access_key
+      AWS_SECRET_ACCESS_KEY:
+        from_secret: minio_secret_key
+      TF_VAR_pm_api_url:
+        from_secret: pm_api_url
+      TF_VAR_pm_api_token_id:
+        from_secret: pm_api_token_id
+      TF_VAR_pm_api_token_secret:
+        from_secret: pm_api_token_secret
+      TF_VAR_vm_password:
+        from_secret: vm_password
+      TF_VAR_vm_ssh_key:
+        from_secret: vm_ssh_key
+    commands:
+      - cd terraform
+      - terraform init
+        -backend-config="endpoints={s3=\"http://minio:9000\"}"
+        -backend-config="access_key=$AWS_ACCESS_KEY_ID"
+        -backend-config="secret_key=$AWS_SECRET_ACCESS_KEY"
+      - terraform plan -out=plan.out -no-color
+    when:
+      - event: push
+        branch: main
+
+  # Шаг 3: apply — только вручную
+  apply:
+    image: /bin/sh
+    environment:
+      AWS_ACCESS_KEY_ID:
+        from_secret: minio_access_key
+      AWS_SECRET_ACCESS_KEY:
+        from_secret: minio_secret_key
+      TF_VAR_pm_api_url:
+        from_secret: pm_api_url
+      TF_VAR_pm_api_token_id:
+        from_secret: pm_api_token_id
+      TF_VAR_pm_api_token_secret:
+        from_secret: pm_api_token_secret
+      TF_VAR_vm_password:
+        from_secret: vm_password
+      TF_VAR_vm_ssh_key:
+        from_secret: vm_ssh_key
+    commands:
+      - cd terraform
+      - terraform init
+        -backend-config="endpoints={s3=\"http://minio:9000\"}"
+        -backend-config="access_key=$AWS_ACCESS_KEY_ID"
+        -backend-config="secret_key=$AWS_SECRET_ACCESS_KEY"
+      - terraform apply -auto-approve -no-color
+    when:
+      - event: manual
