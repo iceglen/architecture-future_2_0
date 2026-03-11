@@ -1,0 +1,33 @@
+C4Component
+    title Будущее 2.0 — компоненты витрины данных и событийной платформы
+
+    Container_Boundary(bi_layer, "Слой витрины и данных") {
+
+        Container(bi_portal,"Портал витрины данных","BI-портал самообслуживания","Аналитика по доменным витринам")
+        Container(data_lake,"Облачный Data Lake","Lakehouse","Хранение сырых и очищенных данных (без мед. карт)")
+        Container(sp_platform,"Событийная платформа","Kafka/Pulsar","Стриминг бизнес‑событий")
+
+        Component(bi_ui,"BI UI","Web","Личный кабинет бизнес‑пользователя, конструктор отчётов")
+        Component(bi_query_api,"BI Query API","Backend","Управление наборами данных, запросами и дашбордами")
+        Component(bi_security,"BI Security Adapter","Backend","Проверка прав доступа, маскирование, row‑level security")
+
+        Component(dl_raw,"Raw Zone","Storage","Сырые доменные события")
+        Component(dl_clean,"Cleansed Zone","ETL/ELT","Нормализованные и обогащённые данные")
+        Component(dl_marts,"Data Marts","Storage","Доменные витрины для BI")
+
+        Component(sp_topics,"Топики доменных событий","Kafka topics","События по пациентам, финансам, партнёрам и т.д.")
+        Component(sp_dq,"Data Quality Processor","Stream jobs","Онлайн‑валидация, DLQ/parking lot очереди")
+        Component(sp_schema,"Schema Registry","Service","Хранение схем и контрактов")
+    }
+
+    Rel(bi_ui, bi_query_api, "REST/GraphQL")
+    Rel(bi_query_api, bi_security, "Вызов проверки доступа")
+    Rel(bi_query_api, dl_marts, "SQL/Engine query")
+
+    Rel(sp_platform, sp_topics, "Брокер событий")
+    Rel(sp_topics, dl_raw, "Стриминг в сырой слой")
+    Rel(sp_dq, sp_topics, "Чтение/валидация событий")
+    Rel(sp_dq, dl_clean, "Запись очищенных данных")
+    Rel(dl_clean, dl_marts, "Построение витрин (batch/stream)")
+
+    Rel(bi_security, bi_portal, "Интеграция с IAM/MDM","OAuth/JWT")
