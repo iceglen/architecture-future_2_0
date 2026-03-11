@@ -1,0 +1,23 @@
+FROM woodpeckerci/woodpecker-agent:latest-alpine
+
+USER 0
+
+ARG TERRAFORM_VERSION=1.14.6
+ARG PLUGIN_GIT_VERSION=2.8.1
+
+RUN apk add --no-cache curl unzip git git-lfs && \
+    # Terraform
+    curl -fsSL https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_arm64.zip \
+    -o /tmp/tf.zip && \
+    unzip /tmp/tf.zip -d /usr/local/bin/ && \
+    rm /tmp/tf.zip && \
+    # plugin-git для local backend (правильное имя файла!)
+    curl -fsSL https://github.com/woodpecker-ci/plugin-git/releases/download/${PLUGIN_GIT_VERSION}/linux-arm64_plugin-git \
+    -o /usr/local/bin/plugin-git && \
+    chmod +x /usr/local/bin/plugin-git && \
+    # проверки
+    terraform --version && \
+    git --version && \
+    plugin-git --version
+
+USER 1000
